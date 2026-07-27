@@ -262,8 +262,20 @@ const getCoinChart = async (id, days = 1) => {
   return response.data;
 };
 
+const FALLBACK_PRICES = {
+  BTC: { price: 63000, name: "Bitcoin", change24h: 0, type: "crypto", id: "bitcoin" },
+  ETH: { price: 1750, name: "Ethereum", change24h: 0, type: "crypto", id: "ethereum" },
+  SOL: { price: 140, name: "Solana", change24h: 0, type: "crypto", id: "solana" },
+  XRP: { price: 0.55, name: "XRP", change24h: 0, type: "crypto", id: "ripple" },
+  DOGE: { price: 0.12, name: "Dogecoin", change24h: 0, type: "crypto", id: "dogecoin" },
+  ADA: { price: 0.45, name: "Cardano", change24h: 0, type: "crypto", id: "cardano" },
+  XAU: { price: 2650, name: "Gold (XAU/USD)", change24h: 0, type: "gold" },
+  PAXG: { price: 2650, name: "PAX Gold", change24h: 0, type: "gold", id: "pax-gold" },
+};
+
 const getPrice = (symbol) => {
-  return cachedPrices[symbol?.toUpperCase()] || null;
+  const upper = symbol?.toUpperCase();
+  return cachedPrices[upper] || FALLBACK_PRICES[upper] || null;
 };
 
 const getAllPrices = () => cachedPrices;

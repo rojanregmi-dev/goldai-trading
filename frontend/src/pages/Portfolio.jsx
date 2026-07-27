@@ -3,7 +3,7 @@ import api from "../api/axios";
 import { useNavigate } from "react-router-dom";
 import AppShell from "../components/AppShell";
 
-export default function Portfolio({ balance, onLogout }) {
+export default function Portfolio({ balance, onLogout, isAdmin }) {
   const [portfolio, setPortfolio] = useState({});
   const [summary, setSummary] = useState({});
   const [loading, setLoading] = useState(true);
@@ -29,7 +29,7 @@ export default function Portfolio({ balance, onLogout }) {
 
   if (loading) {
     return (
-      <AppShell balance={balance} onLogout={onLogout}>
+      <AppShell balance={balance} onLogout={onLogout} isAdmin={isAdmin}>
         <div className="flex justify-center items-center min-h-[50vh] text-gray-400">
           Loading portfolio...
         </div>
@@ -38,7 +38,7 @@ export default function Portfolio({ balance, onLogout }) {
   }
 
   return (
-    <AppShell balance={balance} onLogout={onLogout}>
+    <AppShell balance={balance} onLogout={onLogout} isAdmin={isAdmin}>
       <div className="p-6 md:p-10">
         <h1 className="text-4xl font-bold mb-8">Portfolio</h1>
 

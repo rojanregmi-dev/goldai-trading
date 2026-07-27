@@ -31,30 +31,38 @@ const getHoldings = async (userId) => {
   return holdings;
 };
 
-const getLockedBuyFunds = async (userId) => {
-  const openBuyOrders = await Order.find({
+const getLockedBuyFunds = async (userId, excludeOrderId = null) => {
+  const query = {
     user: userId,
     side: "buy",
     orderType: "limit",
     status: { $in: ["open", "partial"] },
-  });
+  };
+  if (excludeOrderId) query._id = { $ne: excludeOrderId };
+
+  const openBuyOrders = await Order.find(query);
 
   let locked = 0;
   for (const order of openBuyOrders) {
+    // Escrowed buys already reduced user.balance — only lock legacy non-escrow orders
+    if ((order.escrowAmount || 0) > 0) continue;
     const remaining = order.quantity - order.filledQuantity;
     locked += remaining * order.limitPrice;
   }
   return locked;
 };
 
-const getLockedSellQuantity = async (userId, asset) => {
-  const openSellOrders = await Order.find({
+const getLockedSellQuantity = async (userId, asset, excludeOrderId = null) => {
+  const query = {
     user: userId,
     asset: asset.toUpperCase(),
     side: "sell",
     orderType: "limit",
     status: { $in: ["open", "partial"] },
-  });
+  };
+  if (excludeOrderId) query._id = { $ne: excludeOrderId };
+
+  const openSellOrders = await Order.find(query);
 
   let locked = 0;
   for (const order of openSellOrders) {
@@ -63,15 +71,15 @@ const getLockedSellQuantity = async (userId, asset) => {
   return locked;
 };
 
-const getAvailableBalance = async (user) => {
-  const lockedFunds = await getLockedBuyFunds(user._id);
+const getAvailableBalance = async (user, excludeOrderId = null) => {
+  const lockedFunds = await getLockedBuyFunds(user._id, excludeOrderId);
   return user.balance - lockedFunds;
 };
 
-const getAvailableQuantity = async (userId, asset) => {
+const getAvailableQuantity = async (userId, asset, excludeOrderId = null) => {
   const holdings = await getHoldings(userId);
   const owned = holdings[asset.toUpperCase()]?.quantity || 0;
-  const locked = await getLockedSellQuantity(userId, asset);
+  const locked = await getLockedSellQuantity(userId, asset, excludeOrderId);
   return owned - locked;
 };
 

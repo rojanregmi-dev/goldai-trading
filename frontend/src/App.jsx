@@ -8,12 +8,14 @@ import OpenOrders from "./pages/OpenOrders";
 import TradeHistory from "./pages/TradeHistory";
 import News from "./pages/News";
 import AIAssistant from "./pages/AIAssistant";
+import AdminInsights from "./pages/AdminInsights";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 
 export default function App() {
   const [balance, setBalance] = useState(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [authView, setAuthView] = useState("login");
 
@@ -22,8 +24,10 @@ export default function App() {
       try {
         const res = await api.get("/profile");
         setBalance(res.data.balance);
+        setIsAdmin(Boolean(res.data.isAdmin));
       } catch {
         setBalance(null);
+        setIsAdmin(false);
       } finally {
         setLoading(false);
       }
@@ -51,10 +55,11 @@ export default function App() {
   const handleLogout = () => {
     localStorage.removeItem("token");
     setBalance(null);
+    setIsAdmin(false);
     setAuthView("login");
   };
 
-  const authProps = { balance, onLogout: handleLogout };
+  const authProps = { balance, onLogout: handleLogout, isAdmin };
 
   return (
     <Routes>
@@ -64,6 +69,7 @@ export default function App() {
       <Route path="/portfolio" element={<Portfolio {...authProps} />} />
       <Route path="/orders" element={<OpenOrders {...authProps} />} />
       <Route path="/history" element={<TradeHistory {...authProps} />} />
+      <Route path="/admin" element={<AdminInsights {...authProps} />} />
       <Route path="/coin/:id" element={<CoinDetail {...authProps} />} />
       <Route path="/coin/:id/trade" element={<Trade {...authProps} />} />
     </Routes>

@@ -44,7 +44,12 @@ const orderSchema = new mongoose.Schema(
     filledQuantity: {
       type: Number,
       default: 0,
-    }
+    },
+
+    escrowAmount: {
+      type: Number,
+      default: 0,
+    },
 
   },
   { timestamps: true }

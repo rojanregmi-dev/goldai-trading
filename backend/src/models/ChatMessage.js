@@ -27,6 +27,10 @@ const chatMessageSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    richContent: {
+      type: mongoose.Schema.Types.Mixed,
+      default: null,
+    },
     expiresAt: {
       type: Date,
       default: getExpiresAt,

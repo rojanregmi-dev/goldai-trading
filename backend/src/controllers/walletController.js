@@ -2,9 +2,42 @@ const User = require("../models/User");
 const Transaction = require("../models/Transaction");
 const marketService = require("../services/marketService");
 const {
+  getHoldings,
   getAvailableBalance,
   getAvailableQuantity,
 } = require("../services/holdingsService");
+
+exports.getTradingAvailability = async (req, res) => {
+  try {
+    const normalizedAsset = req.params.asset?.trim().toUpperCase();
+
+    if (!normalizedAsset) {
+      return res.status(400).json({ message: "Asset required" });
+    }
+
+    const holdings = await getHoldings(req.user._id);
+    const ownedQuantity = holdings[normalizedAsset]?.quantity || 0;
+    const availableBalance = await getAvailableBalance(req.user);
+    const availableQuantity = await getAvailableQuantity(
+      req.user._id,
+      normalizedAsset
+    );
+    const marketData = marketService.getPrice(normalizedAsset);
+
+    res.json({
+      asset: normalizedAsset,
+      balance: req.user.balance,
+      availableBalance,
+      ownedQuantity,
+      availableQuantity,
+      lockedQuantity: Math.max(0, ownedQuantity - availableQuantity),
+      marketPrice: marketData?.price ?? null,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
 
 exports.deposit = async (req, res) => {
   try {
