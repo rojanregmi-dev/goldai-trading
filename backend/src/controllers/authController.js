@@ -1,6 +1,7 @@
 const User = require("../models/User");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const { isAdminUser, getAdminEmails } = require("../middleware/adminMiddleware");
 
 const SALT_ROUNDS = 10;
 
@@ -24,6 +25,7 @@ exports.register = async (req, res) => {
       email,
       passwordHash,
       balance: 0,
+      role: getAdminEmails().includes(email.toLowerCase()) ? "admin" : "user",
     });
 
     res.status(201).json({
@@ -63,9 +65,16 @@ exports.login = async (req, res) => {
       { expiresIn: "1d" }
     );
 
+    if (isAdminUser(user) && user.role !== "admin") {
+      user.role = "admin";
+      await user.save();
+    }
+
     res.json({
       message: "Login successful",
       token,
+      role: user.role,
+      isAdmin: isAdminUser(user),
     });
 
   } catch (error) {

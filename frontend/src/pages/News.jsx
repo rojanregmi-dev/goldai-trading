@@ -9,7 +9,7 @@ const CATEGORIES = [
   { id: "crypto", label: "Crypto" },
 ];
 
-export default function News({ balance, onLogout }) {
+export default function News({ balance, onLogout, isAdmin }) {
   const [articles, setArticles] = useState([]);
   const [sourceCount, setSourceCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -62,7 +62,7 @@ export default function News({ balance, onLogout }) {
     });
 
   return (
-    <AppShell balance={balance} onLogout={onLogout}>
+    <AppShell balance={balance} onLogout={onLogout} isAdmin={isAdmin}>
       <div className="p-6 md:p-10 max-w-5xl mx-auto">
         <div className="mb-8">
           <h2 className="text-3xl font-bold mb-2">Market News</h2>

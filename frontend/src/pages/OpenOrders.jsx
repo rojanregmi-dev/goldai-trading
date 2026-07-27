@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import api from "../api/axios";
 import AppShell from "../components/AppShell";
 
-export default function OpenOrders({ balance, onLogout }) {
+export default function OpenOrders({ balance, onLogout, isAdmin }) {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -34,7 +34,7 @@ export default function OpenOrders({ balance, onLogout }) {
 
   if (loading) {
     return (
-      <AppShell balance={balance} onLogout={onLogout}>
+      <AppShell balance={balance} onLogout={onLogout} isAdmin={isAdmin}>
         <div className="flex justify-center items-center min-h-[50vh] text-gray-400">
           Loading orders...
         </div>
@@ -43,7 +43,7 @@ export default function OpenOrders({ balance, onLogout }) {
   }
 
   return (
-    <AppShell balance={balance} onLogout={onLogout}>
+    <AppShell balance={balance} onLogout={onLogout} isAdmin={isAdmin}>
       <div className="p-6 md:p-10">
         <h1 className="text-4xl font-bold mb-8">Open orders</h1>
 

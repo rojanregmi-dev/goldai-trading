@@ -3,8 +3,9 @@ import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
 import AppShell from "../components/AppShell";
 import WalletActions from "../components/WalletActions";
+import EducationalSuggestions from "../components/EducationalSuggestions";
 
-export default function Dashboard({ balance, onLogout }) {
+export default function Dashboard({ balance, onLogout, isAdmin }) {
   const navigate = useNavigate();
   const [coins, setCoins] = useState([]);
   const [goldAssets, setGoldAssets] = useState([]);
@@ -41,8 +42,10 @@ export default function Dashboard({ balance, onLogout }) {
   }, []);
 
   return (
-    <AppShell balance={walletBalance} onLogout={onLogout}>
+    <AppShell balance={walletBalance} onLogout={onLogout} isAdmin={isAdmin}>
       <div className="p-6 md:p-10">
+        <EducationalSuggestions />
+
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 mb-10">
           <div className="lg:col-span-3">
             <section>

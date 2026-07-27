@@ -10,26 +10,38 @@ exports.chat = async (req, res) => {
 
     await agentService.saveChat(req.user._id, "user", message.trim());
 
-    const { response, toolsUsed } = await agentService.runAgent(
+    const { response, toolsUsed, richContent } = await agentService.runAgent(
       message.trim(),
       req.user._id
     );
 
-    await agentService.saveChat(req.user._id, "assistant", response, toolsUsed);
+    await agentService.saveChat(
+      req.user._id,
+      "assistant",
+      response,
+      toolsUsed,
+      richContent
+    );
 
-    res.json({ response, toolsUsed });
+    res.json({ response, toolsUsed, richContent });
   } catch (error) {
     console.error("Agent error:", error);
 
+    if (error.status === 429 || error.message === "BUSY") {
+      return res.status(429).json({
+        message: "Still busy — wait a moment, then tap send again.",
+        retryable: true,
+      });
+    }
+
     const msg = error.message || "";
-    let hint = "AI request failed.";
+    let hint = "Something went wrong — please try again.";
 
     if (msg.includes("SERVICE_DISABLED") || msg.includes("has not been used")) {
       hint =
         "Enable the Gemini API in Google AI Studio / Cloud Console, then wait a few minutes and retry.";
     } else if (msg.includes("429") || msg.includes("quota") || msg.includes("limit: 0")) {
-      hint =
-        "Your Gemini key has no free quota for gemini-2.0-flash (limit: 0). Set GEMINI_MODEL=gemini-2.5-flash in .env and restart the backend.";
+      hint = "Still busy — please wait a moment and try again.";
     } else if (!process.env.GEMINI_API_KEY) {
       hint = "Add GEMINI_API_KEY to backend/.env and restart the server.";
     }

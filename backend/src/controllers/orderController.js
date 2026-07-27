@@ -1,4 +1,5 @@
 const Order = require("../models/Order");
+const User = require("../models/User");
 const { getAvailableBalance, getAvailableQuantity } = require("../services/holdingsService");
 
 exports.createOrder = async (req, res) => {
@@ -31,6 +32,9 @@ exports.createOrder = async (req, res) => {
           message: "Insufficient available balance (funds locked in other orders)",
         });
       }
+
+      req.user.balance -= newOrderCost;
+      await req.user.save();
     }
 
     if (orderType === "limit" && side === "sell") {
@@ -56,6 +60,10 @@ exports.createOrder = async (req, res) => {
       limitPrice: numericLimitPrice,
       status: "open",
       filledQuantity: 0,
+      escrowAmount:
+        orderType === "limit" && side === "buy"
+          ? numericQuantity * numericLimitPrice
+          : 0,
     });
 
     res.json({
@@ -88,6 +96,18 @@ exports.cancelOrder = async (req, res) => {
     // Only open or partially filled orders can be cancelled
     if (order.status !== "open" && order.status !== "partial") {
       return res.status(400).json({ message: "Only open or partially filled orders can be cancelled" });
+    }
+
+    if (order.side === "buy" && order.orderType === "limit") {
+      const user = await User.findById(order.user);
+      const remaining = order.quantity - order.filledQuantity;
+      const refund =
+        order.escrowAmount > 0
+          ? order.escrowAmount
+          : remaining * order.limitPrice;
+      user.balance += refund;
+      order.escrowAmount = 0;
+      await user.save();
     }
 
     order.status = "cancelled";

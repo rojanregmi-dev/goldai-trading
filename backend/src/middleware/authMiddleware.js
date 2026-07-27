@@ -1,5 +1,6 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const { isAdminUser } = require("./adminMiddleware");
 
 const authMiddleware = async (req, res, next) => {
   try {
@@ -20,6 +21,7 @@ const authMiddleware = async (req, res, next) => {
     }
 
     req.user = user;
+    req.user.isAdmin = isAdminUser(user);
     next();
 
   } catch (error) {

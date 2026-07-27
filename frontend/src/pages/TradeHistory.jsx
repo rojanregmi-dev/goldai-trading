@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import api from "../api/axios";
 import AppShell from "../components/AppShell";
 
-export default function TradeHistory({ balance, onLogout }) {
+export default function TradeHistory({ balance, onLogout, isAdmin }) {
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -25,7 +25,7 @@ export default function TradeHistory({ balance, onLogout }) {
 
   if (loading) {
     return (
-      <AppShell balance={balance} onLogout={onLogout}>
+      <AppShell balance={balance} onLogout={onLogout} isAdmin={isAdmin}>
         <div className="flex justify-center items-center min-h-[50vh] text-gray-400">
           Loading history...
         </div>
@@ -34,7 +34,7 @@ export default function TradeHistory({ balance, onLogout }) {
   }
 
   return (
-    <AppShell balance={balance} onLogout={onLogout}>
+    <AppShell balance={balance} onLogout={onLogout} isAdmin={isAdmin}>
       <div className="p-6 md:p-10">
         <h1 className="text-4xl font-bold mb-8">Trade history</h1>
 

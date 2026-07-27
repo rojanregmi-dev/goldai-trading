@@ -1,16 +1,17 @@
 import { NavLink, useNavigate } from "react-router-dom";
 
-const navItems = [
-  { to: "/", label: "Markets", end: true },
-  { to: "/news", label: "News" },
-  { to: "/ai", label: "AI Agent" },
-  { to: "/portfolio", label: "Portfolio" },
-  { to: "/orders", label: "Orders" },
-  { to: "/history", label: "History" },
-];
-
-export default function AppShell({ balance, onLogout, children }) {
+export default function AppShell({ balance, onLogout, isAdmin, children }) {
   const navigate = useNavigate();
+
+  const navItems = [
+    { to: "/", label: "Markets", end: true },
+    { to: "/news", label: "News" },
+    { to: "/ai", label: "AI Agent" },
+    { to: "/portfolio", label: "Portfolio" },
+    { to: "/orders", label: "Orders" },
+    { to: "/history", label: "History" },
+    ...(isAdmin ? [{ to: "/admin", label: "Admin" }] : []),
+  ];
 
   return (
     <div className="min-h-screen bg-gray-950 text-white">
